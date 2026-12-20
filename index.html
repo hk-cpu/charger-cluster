@@ -556,6 +556,7 @@
   // Your own start-up video (startup.mp4 next to this page). Loaded whole into memory, so it
   // also plays with no internet. If there is no video, the built-in animation is used.
   const vid = $('vid'), vidOv = $('vid-ov');
+  const SAVER_FROM = 6;                                  // screensaver loops the video from this second to the end
   let vidUrl = null, vidMode = null, vidTimer = null;   // vidMode: 'intro' | 'saver' | null
   const vidReady = fetch('startup.mp4').then(r => r.ok ? r.blob() : null)
     .then(b => { if (b && b.size > 1000) { vidUrl = URL.createObjectURL(b); vid.src = vidUrl; log('..', 'own start-up video loaded'); } })
@@ -569,15 +570,18 @@
   }
   function vidPlay(mode) {
     if (!vidUrl) return false;
-    vidMode = mode; vid.loop = mode === 'saver';
-    try { vid.currentTime = 0; } catch {}
+    vidMode = mode; vid.loop = false;
+    try { vid.currentTime = mode === 'saver' ? SAVER_FROM : 0; } catch {}
     vidOv.classList.add('on');
     vid.play().catch(() => vidStop(true));
     clearTimeout(vidTimer);
     if (mode === 'intro') vidTimer = setTimeout(() => vidStop(true), 20000);   // safety net
     return true;
   }
-  vid.addEventListener('ended', () => { if (vidMode === 'intro') vidStop(true); });
+  vid.addEventListener('ended', () => {
+    if (vidMode === 'intro') vidStop(true);
+    else if (vidMode === 'saver') { vid.currentTime = SAVER_FROM; vid.play().catch(() => {}); }  // loop the close-up part
+  });
   vidOv.addEventListener('click', () => vidStop(vidMode === 'intro'));
 
   function playIntro() {

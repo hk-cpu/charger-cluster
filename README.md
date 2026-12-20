@@ -16,6 +16,10 @@ Laid out like the real 2006 cluster, left to right: **fuel, speedometer, tachome
   each gauge, a chrome **CHARGER** wordmark lights up, the faces fade in, then the needles sweep and the
   warning lights do their bulb check, like the real cluster. About 3 seconds, then live data.
   Tap the screen to skip it. Turn it off or preview it in MENU.
+- **Own video:** `startup.mp4` (the "DODGE CHARGER HEMI 5.7" clip) plays as the start-up instead, silently, then the
+  needle sweep. To change it, replace `startup.mp4` with another MP4 (landscape, under 15 MB).
+- **Screensaver:** after 1 minute without the car connected, the close-up part of the same video loops.
+  It closes by itself when the car connects, or tap it. MENU → **Screensaver** turns it off.
 - **Speedometer's black area** (where the factory odometer sits): digital speed plus one info line.
   Tap it to switch between battery volts / throttle, coolant / fuel, engine load / intake air,
   and RPM / number of trouble codes. Connection messages also show here.
