@@ -205,6 +205,11 @@
   .tile.warn { border-color: #e3211b; } .tile.warn .v { color: #ff5a4a; }
   .tile.xl .v { font-size: clamp(30px, 7vmin, 64px); }
 
+  /* Your own video: start-up (plays once) and screensaver (loops while the car isn't connected) */
+  .vid-ov { position: fixed; inset: 0; background: #000; display: none; z-index: 9; }
+  .vid-ov.on { display: block; }
+  .vid-ov video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+
   .rotate { position: fixed; inset: 0; background: #000; display: none; align-items: center; justify-content: center; text-align: center; color: var(--sub); font-size: 16px; padding: 24px; z-index: 20; }
   @media (orientation: portrait) and (max-width: 700px) { .rotate { display: flex; } }
 </style>
@@ -286,6 +291,7 @@
       <button id="b-half">Lower part: Black<small>"Cut off" = only the silver top, keeps the car's own black screen visible</small></button>
       <button id="b-intro">Start-up animation: On<small>Plays when the dashboard opens or the car is switched on</small></button>
       <button id="b-replay">Play start-up now<small>Preview the animation</small></button>
+      <button id="b-saver">Screensaver: On<small>Loops your video while the car isn't connected</small></button>
       <button id="b-close" class="wide">Close</button>
     </div>
   </div>
@@ -346,6 +352,8 @@
   <div class="i-word">CHARGER</div>
   <div class="i-bar"></div>
 </div>
+
+<div class="vid-ov" id="vid-ov" title="Tap to close"><video id="vid" muted playsinline preload="auto"></video></div>
 
 <div class="rotate">Turn the phone sideways<br>for the dashboard.</div>
 
@@ -545,6 +553,33 @@
     el('circle', { cx: 100, cy: 100, r: 95, pathLength: 100, transform: 'rotate(90 100 100)' }, r);
     host.appendChild(r);
   }
+  // Your own start-up video (startup.mp4 next to this page). Loaded whole into memory, so it
+  // also plays with no internet. If there is no video, the built-in animation is used.
+  const vid = $('vid'), vidOv = $('vid-ov');
+  let vidUrl = null, vidMode = null, vidTimer = null;   // vidMode: 'intro' | 'saver' | null
+  const vidReady = fetch('startup.mp4').then(r => r.ok ? r.blob() : null)
+    .then(b => { if (b && b.size > 1000) { vidUrl = URL.createObjectURL(b); vid.src = vidUrl; log('..', 'own start-up video loaded'); } })
+    .catch(() => {});
+  function vidStop(sweep) {
+    clearTimeout(vidTimer);
+    const was = vidMode; vidMode = null;
+    vidOv.classList.remove('on'); vid.pause(); vid.loop = false;
+    if (was === 'intro' || sweep) boot = performance.now();     // needle sweep + bulb check after the video
+    saverIdleSince = performance.now();
+  }
+  function vidPlay(mode) {
+    if (!vidUrl) return false;
+    vidMode = mode; vid.loop = mode === 'saver';
+    try { vid.currentTime = 0; } catch {}
+    vidOv.classList.add('on');
+    vid.play().catch(() => vidStop(true));
+    clearTimeout(vidTimer);
+    if (mode === 'intro') vidTimer = setTimeout(() => vidStop(true), 20000);   // safety net
+    return true;
+  }
+  vid.addEventListener('ended', () => { if (vidMode === 'intro') vidStop(true); });
+  vidOv.addEventListener('click', () => vidStop(vidMode === 'intro'));
+
   function playIntro() {
     const b = document.body;
     if (performance.now() - introAt < 1500) return;   // screen-on and charger-on often arrive together
@@ -552,6 +587,7 @@
     clearTimeout(introTimer);
     b.classList.remove('intro');
     void b.offsetWidth;                       // restart the CSS animations
+    if (introOn && vidUrl) { boot = Infinity; vidPlay('intro'); return; }
     const dur = introOn ? INTRO_MS : 0;
     boot = performance.now() + dur;           // needle sweep starts when the intro ends
     if (!dur) return;
@@ -565,7 +601,19 @@
     boot = performance.now();
   }
   $('intro-ov').addEventListener('click', skipIntro);
-  playIntro();
+  // Wait briefly for the video so the first start-up can use it; otherwise use the built-in animation.
+  boot = Infinity;
+  Promise.race([vidReady, sleep(1500)]).then(() => playIntro());
+
+  // Screensaver: after 60 s without car data, loop the video. It closes by itself when the car connects.
+  let saverOn = store.get('saver', true), saverIdleSince = performance.now();
+  setInterval(() => {
+    const live = linkState === 'ok' && !messageErr;
+    if (vidMode === 'saver' && live) { vidStop(true); return; }
+    if (live || vidMode || !saverOn || !vidUrl || layout === 'temp' || document.body.classList.contains('intro')
+        || menu.classList.contains('open')) { if (live) saverIdleSince = performance.now(); return; }
+    if (performance.now() - saverIdleSince > 60000) vidPlay('saver');
+  }, 1000);
 
   const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
   function frame(now) {
@@ -1234,6 +1282,9 @@
   const showIntro = () => { $('b-intro').firstChild.textContent = 'Start-up animation: ' + (introOn ? 'On' : 'Off'); };
   $('b-intro').onclick = () => { introOn = !introOn; store.set('intro', introOn); showIntro(); };
   $('b-replay').onclick = () => { closeMenu(); const was = introOn; introOn = true; introAt = -1e9; playIntro(); introOn = was; };
+  const showSaver = () => { $('b-saver').firstChild.textContent = 'Screensaver: ' + (saverOn ? 'On' : 'Off'); };
+  $('b-saver').onclick = () => { saverOn = !saverOn; store.set('saver', saverOn); showSaver(); };
+  showSaver();
   showIntro();
 
   // ---------- Reconnect to the last adapter automatically ----------
