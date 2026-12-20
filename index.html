@@ -360,6 +360,15 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
   };
+  // Set-up links: ?connect=wifi|ble|serial|gps  &ws=ws://...  &layout=full|temp|console
+  // (so the phone can be set up from a computer without tapping through the menu)
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.has('connect')) store.set('kind', q.get('connect'));
+    if (q.has('ws')) store.set('wsUrl', q.get('ws'));
+    if (['full', 'temp', 'console'].includes(q.get('layout'))) store.set('layout', q.get('layout'));
+    if (q.toString()) history.replaceState(null, '', location.pathname);
+  } catch {}
   let units = store.get('units', 'kmh');
   let dim = store.get('dim', 0);
   let page = store.get('page', 0);
