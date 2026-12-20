@@ -169,6 +169,42 @@
   @keyframes glow { 0% { opacity: 0; } 35%, 65% { opacity: 1; } 100% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .i-word { animation-duration: .01s, .01s; } }
 
+  /* Console layout: LED light controls + engine data, made for one half of a split screen on the mirrored monitor */
+  .console { position: fixed; inset: 0; display: none; gap: 10px; padding: 10px; background: #000; z-index: 3;
+             flex-direction: column; overflow: auto; font-family: Roboto, "Helvetica Neue", Arial, sans-serif; }
+  body.console-mode .console { display: flex; }
+  body.console-mode .app, body.console-mode .rotate { display: none !important; }
+  body.intro .console { animation: faceIn .75s ease-out 1.95s both; }
+  @media (min-aspect-ratio: 13/9) { .console { flex-direction: row; } }
+  .pane { flex: 1 1 0; min-height: 0; background: linear-gradient(180deg, #11161c, #080b0e); border: 1px solid #222a33;
+          border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .pane header { display: flex; align-items: center; gap: 10px; }
+  .pane h3 { margin: 0; font: italic 900 18px/1 "Arial Black", Impact, Roboto, sans-serif; letter-spacing: .12em; color: #e9ecef;
+             border-left: 4px solid #e3211b; padding-left: 8px; }
+  .pane .st { flex: 1; color: var(--sub); font: 600 12px/1.2 "Roboto Mono", ui-monospace, monospace; letter-spacing: .06em; text-align: right; }
+  .pane .st.ok { color: var(--green); } .pane .st.err { color: #ffb4a8; }
+  .pane button { background: #161d25; color: var(--ink); border: 1px solid #2a333d; border-radius: 10px; padding: 10px 12px;
+                 font: 600 14px Roboto, sans-serif; letter-spacing: .04em; }
+  .pane button:active { background: #232c36; }
+  .pane button.sel { border-color: #e3211b; box-shadow: 0 0 0 1px #e3211b inset; }
+  .led-row { display: flex; gap: 8px; }
+  .led-row button { flex: 1; padding: 14px 8px; font-size: 16px; }
+  #led-on.sel { background: #2a0d0b; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(42px, 1fr)); gap: 8px; }
+  .swatches button { aspect-ratio: 1.6; padding: 0; border-radius: 10px; border: 2px solid #000; }
+  .swatches button.sel { border-color: #fff; box-shadow: 0 0 10px currentColor; }
+  .swatches input[type=color] { width: 100%; height: 100%; min-height: 30px; padding: 0; border: 2px dashed #445; border-radius: 10px; background: none; }
+  .fx { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; }
+  .slider { display: flex; align-items: center; gap: 10px; color: var(--sub); font: 600 13px Roboto, sans-serif; }
+  .slider input { flex: 1; accent-color: #e3211b; }
+  .tiles { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; align-content: start; }
+  .tile { background: #0a0d10; border: 1px solid #1d242c; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; }
+  .tile .k { color: var(--sub); font: 600 11px Roboto, sans-serif; letter-spacing: .1em; }
+  .tile .v { color: var(--ink); font: 700 clamp(22px, 4.2vmin, 40px)/1.1 "Roboto Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .tile .v small { font-size: .45em; color: var(--sub); margin-left: 4px; }
+  .tile.warn { border-color: #e3211b; } .tile.warn .v { color: #ff5a4a; }
+  .tile.xl .v { font-size: clamp(30px, 7vmin, 64px); }
+
   .rotate { position: fixed; inset: 0; background: #000; display: none; align-items: center; justify-content: center; text-align: center; color: var(--sub); font-size: 16px; padding: 24px; z-index: 20; }
   @media (orientation: portrait) and (max-width: 700px) { .rotate { display: flex; } }
 </style>
@@ -243,7 +279,7 @@
       <button id="b-dim">Brightness: Day</button>
       <button id="b-full">Full screen</button>
       <button id="b-log">Connection log</button>
-      <button id="b-layout">Layout: Full cluster<small>Or one coolant gauge, to sit behind the real bezel</small></button>
+      <button id="b-layout">Layout: Full cluster<small>Full cluster / one coolant gauge / console with lights + engine data</small></button>
       <button id="b-fac">Temp needle: Factory<small>Factory = stays centred while temperature is normal</small></button>
       <button id="b-adjust">Line up the gauge…<small>Coolant-only mode: drag and resize</small></button>
       <button id="b-solonum">Number under needle: Off</button>
@@ -278,6 +314,31 @@
     <span>Size</span><input type="range" id="adj-size" min="15" max="100" step="0.5">
     <button id="adj-rot">Rotate</button><button id="adj-reset">Reset</button><button id="adj-done">Done</button>
   </div>
+</div>
+
+<div class="console" id="console">
+  <section class="pane">
+    <header><h3>LIGHTS</h3><span class="st" id="led-st">NOT CONNECTED</span><button id="led-conn">Connect</button></header>
+    <div class="led-row"><button id="led-on">ON</button><button id="led-off">OFF</button></div>
+    <div class="swatches" id="led-sw"></div>
+    <div class="slider">Brightness<input type="range" id="led-bri" min="1" max="100"></div>
+    <div class="fx" id="led-fx"></div>
+    <div class="slider">Effect speed<input type="range" id="led-spd" min="1" max="100"></div>
+  </section>
+  <section class="pane">
+    <header><h3>ENGINE</h3><span class="st" id="obd-st">TAP MENU TO CONNECT</span></header>
+    <div class="tiles">
+      <div class="tile xl"><span class="k">SPEED</span><span class="v" id="t-speed">--</span></div>
+      <div class="tile xl"><span class="k">RPM</span><span class="v" id="t-rpm">--</span></div>
+      <div class="tile" id="tl-clt"><span class="k">COOLANT</span><span class="v" id="t-clt">--</span></div>
+      <div class="tile" id="tl-bat"><span class="k">BATTERY</span><span class="v" id="t-bat">--</span></div>
+      <div class="tile"><span class="k">THROTTLE</span><span class="v" id="t-thr">--</span></div>
+      <div class="tile"><span class="k">ENGINE LOAD</span><span class="v" id="t-load">--</span></div>
+      <div class="tile"><span class="k">INTAKE AIR</span><span class="v" id="t-iat">--</span></div>
+      <div class="tile"><span class="k">FUEL</span><span class="v" id="t-fuel">--</span></div>
+      <div class="tile" id="tl-mil"><span class="k">CHECK ENGINE</span><span class="v" id="t-mil">--</span></div>
+    </div>
+  </section>
 </div>
 
 <div class="intro-ov" id="intro-ov" title="Tap to skip">
@@ -874,7 +935,7 @@
   $('b-full').onclick = async () => {
     closeMenu();
     try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch {}
-    if (layout !== 'temp') { try { await screen.orientation.lock('landscape'); } catch {} }
+    if (layout === 'full') { try { await screen.orientation.lock('landscape'); } catch {} }
     keepAwake();
   };
 
@@ -904,7 +965,8 @@
   }
   function showLayout() {
     document.body.classList.toggle('solo-mode', layout === 'temp');
-    $('b-layout').firstChild.textContent = 'Layout: ' + (layout === 'temp' ? 'Coolant only' : 'Full cluster');
+    document.body.classList.toggle('console-mode', layout === 'console');
+    $('b-layout').firstChild.textContent = 'Layout: ' + ({ temp: 'Coolant only', console: 'Console (lights + engine)' }[layout] || 'Full cluster');
     $('b-fac').firstChild.textContent = 'Temp needle: ' + (factoryTemp ? 'Factory' : 'Exact');
     $('b-solonum').textContent = 'Number' + (soloHalf ? '' : ' under needle') + ': ' + (soloNum ? 'On' : 'Off');
     $('b-half').firstChild.textContent = 'Lower part: ' + (soloHalf ? 'Cut off' : 'Black');
@@ -912,7 +974,8 @@
     $('b-adjust').disabled = layout !== 'temp';
     placeSolo();
   }
-  $('b-layout').onclick = () => { layout = layout === 'temp' ? 'full' : 'temp'; store.set('layout', layout); showLayout(); };
+  const LAYOUTS = ['full', 'temp', 'console'];
+  $('b-layout').onclick = () => { layout = LAYOUTS[(LAYOUTS.indexOf(layout) + 1) % LAYOUTS.length]; store.set('layout', layout); showLayout(); };
   $('b-fac').onclick = () => { factoryTemp = !factoryTemp; store.set('factoryTemp', factoryTemp); showLayout(); };
   $('b-half').onclick = () => {
     soloHalf = !soloHalf; store.set('soloHalf', soloHalf);
@@ -968,6 +1031,157 @@
     m.classList.toggle('err', messageErr);
   }, 250);
   showLayout();
+
+  // ---------- Console layout: engine tiles ----------
+  setInterval(() => {
+    if (layout !== 'console') return;
+    const ok = linkState === 'ok' && !messageErr, st = $('obd-st');
+    st.textContent = ok ? 'LIVE' : message; st.className = 'st' + (ok ? ' ok' : messageErr ? ' err' : '');
+    const set = (id, v, unit) => { $(id).innerHTML = v === '--' ? '--' : `${v}<small>${unit}</small>`; };
+    const spd = gauges[1].read();
+    set('t-speed', spd === null ? '--' : Math.round(spd), units === 'mph' ? 'mph' : 'km/h');
+    $('t-rpm').textContent = S.rpm === null ? '--' : Math.round(S.rpm);
+    $('t-clt').textContent = tempStr(S.coolant);
+    $('tl-clt').classList.toggle('warn', S.coolant !== null && S.coolant >= 118);
+    set('t-bat', f(S.volt, 1), 'V');
+    $('tl-bat').classList.toggle('warn', S.volt !== null && ((S.rpm !== null && S.rpm > 500 && S.volt < 12.8) || S.volt > 15.3));
+    set('t-thr', f(S.throttle), '%');
+    set('t-load', f(S.load), '%');
+    $('t-iat').textContent = tempStr(S.iat);
+    set('t-fuel', f(S.fuel), '%');
+    $('t-mil').textContent = !ok ? '--' : S.mil ? `ON · ${S.dtc ?? '?'} code${S.dtc === 1 ? '' : 's'}` : 'OFF';
+    $('tl-mil').classList.toggle('warn', ok && S.mil);
+  }, 250);
+
+  // ---------- Console layout: Bluetooth LED strip controller ----------
+  // Works with the two most common cheap controllers:
+  //   ELK-BLEDOM / MELK / "duoCo Strip" / "Lotus Lamp"  -> service FFF0, write characteristic FFF3
+  //   Triones / "Happy Lighting" / LEDBLE               -> service FFD5, write characteristic FFD9
+  const LED_TYPES = [
+    { svc: 0xfff0, chr: 0xfff3, name: 'ELK',
+      on: () => [0x7e, 0x00, 0x04, 0xf0, 0x00, 0x01, 0xff, 0x00, 0xef],
+      off: () => [0x7e, 0x00, 0x04, 0x00, 0x00, 0x00, 0xff, 0x00, 0xef],
+      color: (r, g, b) => [0x7e, 0x00, 0x05, 0x03, r, g, b, 0x00, 0xef],
+      bri: v => [0x7e, 0x00, 0x01, v, 0x00, 0x00, 0x00, 0x00, 0xef],
+      fx: m => [0x7e, 0x00, 0x03, m, 0x03, 0x00, 0x00, 0x00, 0xef],
+      spd: v => [0x7e, 0x00, 0x02, v, 0x00, 0x00, 0x00, 0x00, 0xef],
+      fxCodes: { fade: 0x8a, jump: 0x88, breathe: 0x8b, strobe: 0x95 } },
+    { svc: 0xffd5, chr: 0xffd9, name: 'Triones',
+      on: () => [0xcc, 0x23, 0x33],
+      off: () => [0xcc, 0x24, 0x33],
+      color: (r, g, b) => [0x56, r, g, b, 0x00, 0xf0, 0xaa],
+      bri: null,                                     // brightness is applied by scaling the colour
+      fx: (m, sp) => [0xbb, m, sp, 0x44],
+      spd: null,
+      fxCodes: { fade: 0x25, jump: 0x38, breathe: 0x26, strobe: 0x30 } },
+  ];
+  const SWATCHES = ['#ff0000', '#ff4000', '#ffa000', '#ffffff', '#00ff40', '#00e0ff', '#0040ff', '#8000ff', '#ff00a0'];
+  const FX = [['fade', 'Fade'], ['jump', 'Jump'], ['breathe', 'Breathe red'], ['strobe', 'Strobe']];
+  const led = Object.assign({ color: '#ff0000', bri: 100, spd: 50, power: true, fx: null }, store.get('led', {}));
+  let ledDev = null, ledChr = null, ledType = null, ledRetry = null;
+  const ledSave = () => store.set('led', { color: led.color, bri: led.bri, spd: led.spd, power: led.power, fx: led.fx });
+  const ledStatus = (t, cls = '') => { const e = $('led-st'); e.textContent = t; e.className = 'st' + (cls ? ' ' + cls : ''); };
+  let ledQueue = Promise.resolve();
+  function ledSend(bytes) {
+    if (!ledChr) return;
+    ledQueue = ledQueue.then(async () => {
+      const data = new Uint8Array(bytes);
+      try { await (ledChr.writeValueWithoutResponse ? ledChr.writeValueWithoutResponse(data) : ledChr.writeValue(data)); }
+      catch (e) { log('!!', 'LED write: ' + e.message); }
+      log('LED>', [...data].map(x => x.toString(16).padStart(2, '0')).join(' '));
+    });
+  }
+  const hex = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16));
+  function ledApplyColor() {
+    if (!ledType) return;
+    let [r, g, b] = hex(led.color);
+    if (!ledType.bri) { const k = led.bri / 100; r = Math.round(r * k); g = Math.round(g * k); b = Math.round(b * k); }
+    ledSend(ledType.color(r, g, b));
+    if (ledType.bri) ledSend(ledType.bri(led.bri));
+  }
+  function ledApplyFx() {
+    if (!ledType || !led.fx) return;
+    const sp = ledType.spd ? led.spd : Math.max(1, Math.round(31 - led.spd * .3));   // Triones: 1 = fastest
+    ledSend(ledType.fx(ledType.fxCodes[led.fx], sp));
+    if (ledType.spd) ledSend(ledType.spd(led.spd));
+  }
+  function ledApplyAll() {
+    if (!ledType) return;
+    if (!led.power) { ledSend(ledType.off()); return; }
+    ledSend(ledType.on());
+    if (led.fx) ledApplyFx(); else ledApplyColor();
+  }
+  function ledShow() {
+    $('led-on').classList.toggle('sel', led.power);
+    $('led-off').classList.toggle('sel', !led.power);
+    document.querySelectorAll('#led-sw button').forEach(b => b.classList.toggle('sel', !led.fx && b.dataset.c === led.color));
+    document.querySelectorAll('#led-fx button').forEach(b => b.classList.toggle('sel', b.dataset.fx === led.fx));
+    $('led-bri').value = led.bri; $('led-spd').value = led.spd;
+  }
+  for (const c of SWATCHES) {
+    const b = document.createElement('button'); b.style.background = c; b.style.color = c; b.dataset.c = c; b.title = c;
+    b.onclick = () => { led.color = c; led.fx = null; led.power = true; ledSave(); ledShow(); ledApplyAll(); };
+    $('led-sw').appendChild(b);
+  }
+  const pick = document.createElement('input'); pick.type = 'color'; pick.title = 'Any colour'; pick.value = led.color;
+  pick.oninput = () => { led.color = pick.value; led.fx = null; led.power = true; ledSave(); ledShow(); ledApplyColor(); };
+  $('led-sw').appendChild(pick);
+  for (const [k, label] of FX) {
+    const b = document.createElement('button'); b.textContent = label; b.dataset.fx = k;
+    b.onclick = () => { led.fx = k; led.power = true; ledSave(); ledShow(); ledApplyAll(); };
+    $('led-fx').appendChild(b);
+  }
+  $('led-on').onclick = () => { led.power = true; ledSave(); ledShow(); ledApplyAll(); };
+  $('led-off').onclick = () => { led.power = false; ledSave(); ledShow(); ledApplyAll(); };
+  let briT = null;
+  $('led-bri').oninput = e => { led.bri = +e.target.value; ledSave(); clearTimeout(briT); briT = setTimeout(() => led.fx ? (ledType && ledType.bri && ledSend(ledType.bri(led.bri))) : ledApplyColor(), 80); };
+  $('led-spd').oninput = e => { led.spd = +e.target.value; ledSave(); clearTimeout(briT); briT = setTimeout(ledApplyFx, 120); };
+  ledShow();
+
+  async function ledOpen(dev) {
+    clearTimeout(ledRetry);
+    ledDev = dev; ledStatus('CONNECTING…');
+    if (!dev._ledHooked) {
+      dev._ledHooked = true;
+      dev.addEventListener('gattserverdisconnected', () => {
+        ledChr = null; ledType = null; ledStatus('LIGHTS LOST · RETRYING', 'err');
+        ledRetry = setTimeout(() => ledDev === dev && ledOpen(dev), 5000);
+      });
+    }
+    try {
+      const server = await dev.gatt.connect();
+      for (const t of LED_TYPES) {
+        try {
+          const svc = await server.getPrimaryService(t.svc);
+          ledChr = await svc.getCharacteristic(t.chr); ledType = t; break;
+        } catch {}
+      }
+      if (!ledChr) throw new Error('not a supported LED controller');
+      store.set('ledId', dev.id);
+      ledStatus(`${dev.name || ledType.name} · ON`, 'ok');
+      log('..', `LED controller ${dev.name || ''} (${ledType.name} type)`);
+      ledApplyAll();
+    } catch (e) {
+      log('!!', 'LED: ' + e.message);
+      ledStatus(/supported/.test(e.message) ? 'NOT AN LED CONTROLLER' : 'LIGHTS OFF / OUT OF RANGE · RETRYING', 'err');
+      if (!/supported/.test(e.message)) ledRetry = setTimeout(() => ledDev === dev && ledOpen(dev), 5000);
+    }
+  }
+  $('led-conn').onclick = async () => {
+    if (!navigator.bluetooth) { ledStatus('NEEDS CHROME ON ANDROID', 'err'); return; }
+    try {
+      const dev = await navigator.bluetooth.requestDevice({
+        filters: [{ namePrefix: 'ELK' }, { namePrefix: 'MELK' }, { namePrefix: 'Triones' }, { namePrefix: 'LEDBLE' },
+                  { namePrefix: 'QHM' }, { namePrefix: 'BLEDOM' }, { services: [0xfff0] }, { services: [0xffd5] }],
+        optionalServices: [0xfff0, 0xffd5] });
+      ledOpen(dev);
+    } catch (e) { if (e.name !== 'NotFoundError') ledStatus(e.message.toUpperCase(), 'err'); }
+  };
+  async function ledAuto() {
+    const id = store.get('ledId', null);
+    if (!id || !navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+    try { const d = (await navigator.bluetooth.getDevices()).find(x => x.id === id); if (d) ledOpen(d); } catch {}
+  }
 
   // Keep the screen on while the dashboard is open AND the phone is charging (= car on).
   // When the car is switched off the charger stops, the lock is released and the phone's normal
@@ -1033,6 +1247,7 @@
     setMsg(kind ? 'TAP MENU › CONNECT' : 'TAP MENU TO CONNECT', false, 'off');
   }
   setTimeout(autoConnect, 2300);
+  setTimeout(ledAuto, 2600);
 
   // Works offline (e.g. when the phone is on the adapter's Wi-Fi with no internet).
   if ('serviceWorker' in navigator && location.protocol === 'https:') {

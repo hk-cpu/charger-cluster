@@ -99,6 +99,28 @@ hole is harder there.
 **Heat:** a phone sealed behind the cluster can get very hot, especially while charging in the sun. Use a
 charger that isn't a fast charger, and check the phone after the first few drives.
 
+## Console layout (portable monitor in mirror mode)
+
+For the portable CarPlay / Android Auto screen. Android Auto can't show web pages, so use the screen's
+**mirror mode** and Samsung split screen instead:
+
+- **Left half:** Radarbot or HudHud (the real apps, for accurate camera and speed-hump alerts).
+- **Right half:** this dashboard with **MENU → Layout → Console (lights + engine)**.
+  - **LIGHTS**: on / off, 9 colours plus any colour, brightness, effects (fade, jump, breathe red, strobe) and effect speed.
+  - **ENGINE**: speed, RPM, coolant, battery, throttle, engine load, intake air, fuel and check engine.
+    Boxes turn red for overheating, charging faults and check engine.
+
+Set up split screen: open **Recent apps** → tap the **Radarbot icon** at the top of its card →
+**Open in split screen view** → pick **Charger Cluster**. Drag the middle bar to change the sizes.
+
+**LED controller to buy:** a Bluetooth controller that uses the **duoCo Strip**, **Lotus Lantern** or **ELK-BLEDOM**
+app (shows up in Bluetooth as `ELK-BLEDOM…`), or the **Happy Lighting / Triones** type. Tap **Connect** in the LIGHTS
+panel once and pick it; after that it reconnects by itself. Close the controller's own app, because only one app can
+control it at a time.
+
+**One adapter, one phone:** the OBD adapter can only talk to one phone at a time. If the A34 coolant gauge is
+connected to it, the console's ENGINE panel can't be at the same time.
+
 ## Make it start by itself with the car
 
 Goal: car on → phone wakes, dashboard opens and connects. Car off → phone sleeps.
