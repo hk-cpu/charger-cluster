@@ -132,6 +132,43 @@
   .adjbar .row { display: flex; gap: 8px; align-items: center; }
   .adjbar input[type=range] { flex: 1; }
   .adjbar button { background: #121820; color: var(--ink); border: 1px solid #252d36; border-radius: 8px; padding: 8px 12px; font: inherit; }
+  /* Start-up animation: red rings trace each gauge, chrome CHARGER wordmark, faces fade in, then needle sweep */
+  .ring-in { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; overflow: visible; }
+  .ring-in circle { fill: none; stroke: #ff3b2a; stroke-width: 2.4; stroke-linecap: round;
+                    stroke-dasharray: 100 100; stroke-dashoffset: 100; filter: drop-shadow(0 0 3px #ff2a1f); }
+  body.intro .ring-in { animation: ringFade 2.8s ease forwards; }
+  body.intro .ring-in circle { animation: ringDraw 1.3s cubic-bezier(.6,.05,.3,1) var(--d, 0s) forwards; }
+  body.intro .big > svg:not(.ring-in), body.intro .small > svg:not(.ring-in), body.intro .seg,
+  body.intro .solo-g > svg:not(.ring-in), body.intro .solo-info { animation: faceIn .75s ease-out 1.95s both; }
+  body.intro .solo-g.half .ring-in { display: none; }
+  body.intro .menu-btn { opacity: 0; }
+  @keyframes ringDraw { to { stroke-dashoffset: 0; } }
+  @keyframes ringFade { 0%, 72% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes faceIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+  .intro-ov { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 8; }
+  body.intro .intro-ov { display: flex; }
+  body.solo-mode .intro-ov { background: transparent; }
+  body.solo-mode .intro-ov > * { display: none; }
+  .i-glow { position: absolute; left: 50%; top: 50%; width: 80vw; height: 40vh; transform: translate(-50%, -50%);
+            background: radial-gradient(ellipse at center, rgba(255,40,25,.28), rgba(255,40,25,0) 65%); opacity: 0;
+            animation: glow 2.6s ease .3s forwards; }
+  .i-word { position: relative; font: italic 900 min(12vw, 20vh)/1 "Arial Black", Impact, "Roboto Condensed", Roboto, sans-serif;
+            letter-spacing: .1em; padding: 0 .15em; color: transparent; -webkit-background-clip: text; background-clip: text;
+            background-image: linear-gradient(100deg, #5d636a 0%, #c9ced4 20%, #8a9198 34%, #ffffff 45%, #8a9198 56%, #e4e8ec 76%, #5d636a 100%);
+            background-size: 260% 100%; background-position: 100% 0; opacity: 0;
+            animation: wordIn 2.35s ease .4s forwards, shine 1.5s ease-in-out .75s forwards; }
+  .i-bar { position: relative; height: max(2px, .5vh); width: 0; margin-top: 2.5vh; border-radius: 2px;
+           background: linear-gradient(90deg, rgba(255,42,31,0), #ff2a1f 20%, #ff8a70 50%, #ff2a1f 80%, rgba(255,42,31,0));
+           box-shadow: 0 0 12px #ff2a1f; animation: barIn 2.4s ease .3s forwards; }
+  @keyframes wordIn { 0% { opacity: 0; letter-spacing: .6em; filter: blur(8px); }
+                      28% { opacity: 1; letter-spacing: .1em; filter: blur(0); }
+                      72% { opacity: 1; transform: none; }
+                      100% { opacity: 0; letter-spacing: .1em; transform: scale(1.05); } }
+  @keyframes shine { to { background-position: 0 0; } }
+  @keyframes barIn { 0% { width: 0; opacity: 1; } 32% { width: 64vw; } 72% { opacity: 1; } 100% { width: 64vw; opacity: 0; } }
+  @keyframes glow { 0% { opacity: 0; } 35%, 65% { opacity: 1; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .i-word { animation-duration: .01s, .01s; } }
+
   .rotate { position: fixed; inset: 0; background: #000; display: none; align-items: center; justify-content: center; text-align: center; color: var(--sub); font-size: 16px; padding: 24px; z-index: 20; }
   @media (orientation: portrait) and (max-width: 700px) { .rotate { display: flex; } }
 </style>
@@ -211,6 +248,8 @@
       <button id="b-adjust">Line up the gauge…<small>Coolant-only mode: drag and resize</small></button>
       <button id="b-solonum">Number under needle: Off</button>
       <button id="b-half">Lower part: Black<small>"Cut off" = only the silver top, keeps the car's own black screen visible</small></button>
+      <button id="b-intro">Start-up animation: On<small>Plays when the dashboard opens or the car is switched on</small></button>
+      <button id="b-replay">Play start-up now<small>Preview the animation</small></button>
       <button id="b-close" class="wide">Close</button>
     </div>
   </div>
@@ -239,6 +278,12 @@
     <span>Size</span><input type="range" id="adj-size" min="15" max="100" step="0.5">
     <button id="adj-rot">Rotate</button><button id="adj-reset">Reset</button><button id="adj-done">Done</button>
   </div>
+</div>
+
+<div class="intro-ov" id="intro-ov" title="Tap to skip">
+  <div class="i-glow"></div>
+  <div class="i-word">CHARGER</div>
+  <div class="i-bar"></div>
 </div>
 
 <div class="rotate">Turn the phone sideways<br>for the dashboard.</div>
@@ -418,12 +463,44 @@
   // ---------- Telltales ----------
   const L = { left: $('L-left'), right: $('L-right'), high: $('L-high'), mil: $('L-mil'), batt: $('L-batt'), temp: $('L-temp') };
 
-  // ---------- Animation: factory-style needle sweep + bulb check at start, then live data ----------
-  const boot = performance.now();
+  // ---------- Start-up animation, then factory-style needle sweep + bulb check, then live data ----------
+  // Red rings trace each gauge, the chrome wordmark appears, the faces fade in, then the needles sweep.
+  // It plays when the dashboard opens and again when the screen comes back on after the car was off.
+  const INTRO_MS = 2800;
+  let introOn = store.get('intro', true);
+  let boot = performance.now(), introTimer = null, introAt = -1e9;
+  for (const [sel, d] of [['#g-speed', 0], ['#g-tach', .12], ['#g-fuel', .38], ['#g-temp', .48], ['#g-solo', .1]]) {
+    const host = document.querySelector(sel).parentNode;
+    const r = el('svg', { class: 'ring-in', viewBox: '0 0 200 200', style: `--d:${d}s` });
+    el('circle', { cx: 100, cy: 100, r: 95, pathLength: 100, transform: 'rotate(90 100 100)' }, r);
+    host.appendChild(r);
+  }
+  function playIntro() {
+    const b = document.body;
+    if (performance.now() - introAt < 1500) return;   // screen-on and charger-on often arrive together
+    introAt = performance.now();
+    clearTimeout(introTimer);
+    b.classList.remove('intro');
+    void b.offsetWidth;                       // restart the CSS animations
+    const dur = introOn ? INTRO_MS : 0;
+    boot = performance.now() + dur;           // needle sweep starts when the intro ends
+    if (!dur) return;
+    b.classList.add('intro');
+    introTimer = setTimeout(() => b.classList.remove('intro'), dur);
+  }
+  function skipIntro() {
+    if (!document.body.classList.contains('intro')) return;
+    clearTimeout(introTimer);
+    document.body.classList.remove('intro');
+    boot = performance.now();
+  }
+  $('intro-ov').addEventListener('click', skipIntro);
+  playIntro();
+
   const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
   function frame(now) {
     const t = now - boot;
-    const sweep = t < 900 ? ease(t / 900) : t < 1800 ? ease(1 - (t - 900) / 900) : null;
+    const sweep = t < 0 ? 0 : t < 900 ? ease(t / 900) : t < 1800 ? ease(1 - (t - 900) / 900) : null;
     for (const { g, read } of gauges) {
       if (sweep !== null) {
         g.target = g.min + (g.max - g.min) * sweep;
@@ -437,14 +514,14 @@
       }
       g.draw();
     }
-    const bulb = t < 2200;
+    const bulb = t >= 0 && t < 2200, live = t >= 0;
     // Turn signals and high beam are NOT available through the OBD port: they only light during the bulb check.
     L.left.classList.toggle('on', bulb);
     L.right.classList.toggle('on', bulb);
     L.high.classList.toggle('on', bulb);
-    L.mil.classList.toggle('on', bulb || S.mil);
-    L.temp.classList.toggle('on', bulb || (S.coolant !== null && S.coolant >= 118));
-    L.batt.classList.toggle('on', bulb || (S.volt !== null && ((S.rpm !== null && S.rpm > 500 && S.volt < 12.8) || S.volt > 15.3)));
+    L.mil.classList.toggle('on', bulb || (live && S.mil));
+    L.temp.classList.toggle('on', bulb || (live && S.coolant !== null && S.coolant >= 118));
+    L.batt.classList.toggle('on', bulb || (live && S.volt !== null && ((S.rpm !== null && S.rpm > 500 && S.volt < 12.8) || S.volt > 15.3)));
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -892,18 +969,49 @@
   }, 250);
   showLayout();
 
-  // Keep the screen on while the dashboard is open.
-  let wakeLock = null;
-  async function keepAwake() {
-    try {
-      if (!wakeLock && navigator.wakeLock) {
-        wakeLock = await navigator.wakeLock.request('screen');
-        wakeLock.addEventListener('release', () => { wakeLock = null; });
-      }
-    } catch {}
+  // Keep the screen on while the dashboard is open AND the phone is charging (= car on).
+  // When the car is switched off the charger stops, the lock is released and the phone's normal
+  // screen timeout turns the screen off, so the phone's battery isn't drained.
+  let wakeLock = null, battery = null, awakeBusy = Promise.resolve();
+  const charging = () => !battery || battery.charging;
+  function keepAwake() {                      // one request at a time, so a lock is never left behind
+    awakeBusy = awakeBusy.then(async () => {
+      try {
+        if (!charging()) { if (wakeLock) await wakeLock.release(); wakeLock = null; return; }
+        if (!wakeLock && navigator.wakeLock && document.visibilityState === 'visible') {
+          const l = await navigator.wakeLock.request('screen');
+          wakeLock = l;
+          l.addEventListener('release', () => { if (wakeLock === l) wakeLock = null; });
+        }
+      } catch {}
+    });
+    return awakeBusy;
   }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+  if (navigator.getBattery) {
+    navigator.getBattery().then(b => {
+      battery = b;
+      b.addEventListener('chargingchange', () => {
+        log('..', b.charging ? 'charging: car on' : 'not charging: car off');
+        keepAwake();
+        if (b.charging && document.visibilityState === 'visible') playIntro();
+      });
+      keepAwake();
+    }).catch(() => {});
+  }
+  // Coming back after the screen was off (car switched off and on again): play the start-up again.
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { hiddenAt = performance.now(); return; }
+    keepAwake();
+    if (hiddenAt && performance.now() - hiddenAt > 20000) playIntro();
+  });
   document.addEventListener('click', keepAwake, { once: true });
+  keepAwake();
+
+  const showIntro = () => { $('b-intro').firstChild.textContent = 'Start-up animation: ' + (introOn ? 'On' : 'Off'); };
+  $('b-intro').onclick = () => { introOn = !introOn; store.set('intro', introOn); showIntro(); };
+  $('b-replay').onclick = () => { closeMenu(); const was = introOn; introOn = true; introAt = -1e9; playIntro(); introOn = was; };
+  showIntro();
 
   // ---------- Reconnect to the last adapter automatically ----------
   async function autoConnect() {

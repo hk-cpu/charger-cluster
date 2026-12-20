@@ -12,7 +12,10 @@ Laid out like the real 2006 cluster, left to right: **fuel, speedometer, tachome
 
 - Satin-silver faces with black markings, red needles and chrome rings. The speedometer is 0–260 km/h
   with the inner MPH scale (switchable to MPH first). The tachometer is 0–7 ×1000.
-- Needle sweep and warning-light check every time it starts, like the real cluster.
+- **Start-up animation** every time it opens and every time the car is switched on: red rings trace
+  each gauge, a chrome **CHARGER** wordmark lights up, the faces fade in, then the needles sweep and the
+  warning lights do their bulb check, like the real cluster. About 3 seconds, then live data.
+  Tap the screen to skip it. Turn it off or preview it in MENU.
 - **Speedometer's black area** (where the factory odometer sits): digital speed plus one info line.
   Tap it to switch between battery volts / throttle, coolant / fuel, engine load / intake air,
   and RPM / number of trouble codes. Connection messages also show here.
@@ -141,7 +144,9 @@ until the car answers.
 - **Brightness**: Day / Dusk / Night.
 - **Full screen**: also locks the screen sideways. Chrome menu ⋮ → **Add to Home screen** gives an app
   icon that always opens full screen.
-- The screen stays on while the dashboard is open.
+- **Start-up animation**: On / Off. **Play start-up now** shows it once.
+- The screen stays on while the dashboard is open **and the phone is charging** (car on). When the car is
+  switched off the charging stops, and the phone's normal screen timeout turns the screen off.
 
 ## Safety
 
