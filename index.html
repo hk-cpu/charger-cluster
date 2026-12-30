@@ -169,72 +169,73 @@
   @keyframes glow { 0% { opacity: 0; } 35%, 65% { opacity: 1; } 100% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .i-word { animation-duration: .01s, .01s; } }
 
-  /* Console layout, for the centre monitor (mirrored): moving satellite map | engine data | LED light controls */
-  .console { position: fixed; inset: 0; display: none; gap: 8px; padding: 8px; z-index: 3; overflow: auto;
-             background: radial-gradient(ellipse 80% 70% at 50% 40%, #0d1116 0%, #030405 75%);
-             grid-template-columns: 1fr; grid-auto-rows: minmax(0, auto);
-             font-family: Roboto, "Helvetica Neue", Arial, sans-serif; }
-  body.console-mode .console { display: grid; }
+  /* Console layout, centre monitor (mirrored): one seamless surface. The satellite map runs edge to edge;
+     engine data and light controls float on the right over a soft fade. No boxes, thin type. */
+  .console { position: fixed; inset: 0; display: none; z-index: 3; overflow: hidden; background: #000;
+             font-family: Roboto, "Helvetica Neue", Arial, sans-serif; color: #eef1f4; }
+  body.console-mode .console { display: block; }
   body.console-mode .app, body.console-mode .rotate { display: none !important; }
+  body.console-mode .menu-btn { border-color: transparent; color: rgba(255,255,255,.22); font-size: 10px; padding: 6px 8px; }
   body.intro .console { animation: faceIn .75s ease-out 1.95s both; }
-  .console .map-pane { min-height: 46vh; }
-  @media (min-aspect-ratio: 13/9) {
-    .console { grid-template-columns: 1.55fr 1fr 1fr; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
-    .console .map-pane { min-height: 0; }
-  }
-  .pane { min-height: 0; min-width: 0; background: linear-gradient(180deg, rgba(22,28,35,.92), rgba(8,11,14,.96)); border: 1px solid #222a33;
-          border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 8px; overflow: auto;
-          box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 10px 30px rgba(0,0,0,.5); }
-  /* Satellite map, tilted like Google Earth, following the car */
-  .map-pane { position: relative; padding: 0; overflow: hidden; background: #05070a; }
   #map { position: absolute; inset: 0; }
-  .map-pane .maplibregl-ctrl-attrib, .map-pane .maplibregl-ctrl-attrib.maplibregl-compact { font-size: 9px; background: rgba(0,0,0,.5) !important;
-             color: #7d868f; border-radius: 8px; min-height: 0; padding: 2px 6px !important; margin: 0 8px 8px 0 !important; }
-  .map-pane .maplibregl-ctrl-attrib-button { display: none !important; }
-  .map-pane .maplibregl-ctrl-attrib-inner { display: block !important; }
-  .map-pane .maplibregl-ctrl-attrib a { color: #7d868f; }
   .map-vig { position: absolute; inset: 0; pointer-events: none;
-             background: linear-gradient(180deg, rgba(3,4,6,.85) 0%, rgba(3,4,6,0) 22%, rgba(3,4,6,0) 70%, rgba(3,4,6,.75) 100%),
-                         radial-gradient(ellipse 75% 85% at 50% 60%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); }
-  .map-hud { position: absolute; left: 12px; right: 12px; top: 10px; display: flex; align-items: center; gap: 10px; pointer-events: none; }
-  .map-hud h3 { margin: 0; font: italic 900 16px/1 "Arial Black", Impact, Roboto, sans-serif; letter-spacing: .12em; color: #e9ecef;
-                border-left: 4px solid #e3211b; padding-left: 8px; text-shadow: 0 1px 4px #000; }
-  .map-hud .st { flex: 1; text-align: right; color: var(--sub); font: 600 11px/1.2 "Roboto Mono", ui-monospace, monospace; letter-spacing: .06em; text-shadow: 0 1px 3px #000; }
-  .map-hud .st.ok { color: var(--green); } .map-hud .st.err { color: #ffb4a8; }
-  .compass { width: 34px; height: 34px; border-radius: 50%; background: rgba(8,11,14,.75); border: 1px solid #2a333d; display: grid; place-items: center;
-             color: #e9ecef; font: 700 11px Roboto, sans-serif; position: relative; }
-  .compass i { position: absolute; top: 3px; left: 50%; width: 0; height: 0; margin-left: -4px; border: 4px solid transparent; border-bottom: 7px solid #e3211b; border-top: 0; }
-  .map-spd { position: absolute; left: 14px; bottom: 12px; pointer-events: none; font: 700 44px/1 "Roboto Mono", ui-monospace, monospace;
-             color: #f4f6f8; text-shadow: 0 2px 10px rgba(0,0,0,.9); font-variant-numeric: tabular-nums; }
-  .map-spd small { font-size: .32em; color: #b8c0c8; margin-left: 4px; letter-spacing: .08em; }
-  .car-dot { width: 30px; height: 30px; filter: drop-shadow(0 0 6px rgba(255,59,42,.9)) drop-shadow(0 2px 3px #000); }
-  .pane header { display: flex; align-items: center; gap: 10px; }
-  .pane h3 { margin: 0; font: italic 900 18px/1 "Arial Black", Impact, Roboto, sans-serif; letter-spacing: .12em; color: #e9ecef;
-             border-left: 4px solid #e3211b; padding-left: 8px; }
-  .pane .st { flex: 1; color: var(--sub); font: 600 12px/1.2 "Roboto Mono", ui-monospace, monospace; letter-spacing: .06em; text-align: right; }
-  .pane .st.ok { color: var(--green); } .pane .st.err { color: #ffb4a8; }
-  .pane button { background: #161d25; color: var(--ink); border: 1px solid #2a333d; border-radius: 10px; padding: 10px 12px;
-                 font: 600 14px Roboto, sans-serif; letter-spacing: .04em; }
-  .pane button:active { background: #232c36; }
-  .pane button.sel { border-color: #e3211b; box-shadow: 0 0 0 1px #e3211b inset; }
+             background: linear-gradient(90deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 12%, rgba(0,0,0,0) 46%, rgba(0,0,0,.82) 60%, #000 72%),
+                         linear-gradient(180deg, rgba(0,0,0,.65) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 78%, rgba(0,0,0,.7) 100%); }
+  .console .maplibregl-ctrl-attrib, .console .maplibregl-ctrl-attrib.maplibregl-compact { font-size: 8px; background: none !important;
+             color: rgba(255,255,255,.28); min-height: 0; padding: 0 !important; margin: 0 0 6px 10px !important; }
+  .console .maplibregl-ctrl-bottom-right { right: auto; left: 0; }
+  .console .maplibregl-ctrl-attrib-button { display: none !important; }
+  .console .maplibregl-ctrl-attrib-inner { display: block !important; }
+  .console .maplibregl-ctrl-attrib a { color: inherit; }
+  .hud-top { position: absolute; left: 18px; top: 14px; display: flex; align-items: center; gap: 10px; pointer-events: none; }
+  .st { color: rgba(255,255,255,.45); font: 500 10px/1.2 Roboto, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+  .st.ok { color: rgba(140,255,180,.75); } .st.err { color: #ff9b8c; }
+  .compass { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); display: grid; place-items: center;
+             color: rgba(255,255,255,.8); font: 500 9px Roboto, sans-serif; position: relative; background: rgba(0,0,0,.35); }
+  .compass i { position: absolute; top: 2px; left: 50%; margin-left: -3px; border: 3px solid transparent; border-bottom: 5px solid #e3211b; border-top: 0; }
+  .map-spd { display: none; }
+  .car-dot { width: 30px; height: 30px; filter: drop-shadow(0 0 8px rgba(255,59,42,.85)) drop-shadow(0 2px 3px #000); }
+
+  .side { position: absolute; top: 0; right: 0; bottom: 0; width: 38%; padding: 16px 22px 14px 8px; display: flex; flex-direction: column;
+          gap: 12px; overflow: auto; }
+  .side .head { display: flex; align-items: baseline; gap: 10px; }
+  .side .lbl { font: 500 10px Roboto, sans-serif; letter-spacing: .28em; color: rgba(255,255,255,.5); }
+  .side .head .st { flex: 1; text-align: right; }
+  .hero { display: flex; gap: 18px; align-items: flex-end; }
+  .hero .tile { display: flex; flex-direction: column; }
+  .hero .v { font: 200 clamp(40px, 11vh, 76px)/.95 Roboto, "Helvetica Neue", sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .hero .v small { font-size: .26em; font-weight: 400; color: rgba(255,255,255,.5); margin-left: 4px; letter-spacing: .06em; }
+  .hero .k { font: 500 9px Roboto, sans-serif; letter-spacing: .24em; color: rgba(255,255,255,.4); margin-top: 4px; }
+  .hero .rpm .v { color: rgba(255,255,255,.75); font-size: clamp(26px, 6.5vh, 44px); }
+  .list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+  .list .tile { display: flex; justify-content: space-between; align-items: baseline; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+  .list .k { font: 400 11px Roboto, sans-serif; color: rgba(255,255,255,.48); letter-spacing: .04em; }
+  .list .v { font: 400 15px Roboto, sans-serif; font-variant-numeric: tabular-nums; }
+  .list .v small { font-size: .75em; color: rgba(255,255,255,.45); margin-left: 2px; }
+  .tile.warn .v, .tile.warn .k { color: #ff5a4a; }
+  .side .sep { height: 1px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.12), rgba(255,255,255,0)); margin: 2px 0; }
+  .side button { background: transparent; color: rgba(255,255,255,.8); border: 1px solid rgba(255,255,255,.16); border-radius: 999px;
+                 padding: 6px 12px; font: 500 11px Roboto, sans-serif; letter-spacing: .12em; }
+  .side button:active { background: rgba(255,255,255,.08); }
+  .side button.sel { border-color: rgba(227,33,27,.9); color: #fff; box-shadow: 0 0 12px rgba(227,33,27,.35); }
+  .side button.link { border: 0; padding: 0 2px; color: rgba(255,255,255,.55); text-decoration: underline; text-underline-offset: 3px; }
   .led-row { display: flex; gap: 8px; }
-  .led-row button { flex: 1; padding: 12px 8px; font-size: 16px; }
-  #led-on.sel { background: #2a0d0b; }
-  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
-  .swatches button { aspect-ratio: 1.6; padding: 0; border-radius: 10px; border: 2px solid #000; }
+  .led-row button { flex: 1; padding: 8px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+  .swatches button { width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 2px solid rgba(0,0,0,.6); box-shadow: none; }
   .swatches button.sel { border-color: #fff; box-shadow: 0 0 10px currentColor; }
-  .swatches input[type=color] { width: 100%; height: 100%; min-height: 30px; padding: 0; border: 2px dashed #445; border-radius: 10px; background: none; }
-  .fx { display: grid; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: 7px; }
-  .fx button { padding: 9px 6px; font-size: 13px; }
-  .slider { display: flex; align-items: center; gap: 10px; color: var(--sub); font: 600 13px Roboto, sans-serif; }
-  .slider input { flex: 1; accent-color: #e3211b; }
-  .tiles { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 7px; align-content: start; }
-  .tile { background: #0a0d10; border: 1px solid #1d242c; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; }
-  .tile .k { color: var(--sub); font: 600 11px Roboto, sans-serif; letter-spacing: .1em; }
-  .tile .v { color: var(--ink); font: 700 clamp(22px, 4.2vmin, 40px)/1.1 "Roboto Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
-  .tile .v small { font-size: .45em; color: var(--sub); margin-left: 4px; }
-  .tile.warn { border-color: #e3211b; } .tile.warn .v { color: #ff5a4a; }
-  .tile.xl .v { font-size: clamp(30px, 7vmin, 64px); }
+  .swatches input[type=color] { width: 24px; height: 24px; padding: 0; border: 1px dashed rgba(255,255,255,.35); border-radius: 50%; background: none; }
+  .fx { display: flex; flex-wrap: wrap; gap: 7px; }
+  .slider { display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,.45); font: 400 11px Roboto, sans-serif; letter-spacing: .04em; }
+  .slider input { flex: 1; accent-color: #e3211b; height: 2px; }
+
+  /* Narrow screens (e.g. split screen): map on top, controls below */
+  @media (max-aspect-ratio: 13/9) {
+    .console { overflow: auto; }
+    #map { bottom: auto; height: 50%; }
+    .map-vig { bottom: auto; height: 50%; background: linear-gradient(180deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 70%, #000 100%); }
+    .side { top: 50%; width: 100%; padding: 12px 18px; }
+  }
 
   /* Your own video: start-up (plays once) and screensaver (loops while the car isn't connected) */
   .vid-ov { position: fixed; inset: 0; background: #000; display: none; z-index: 9; }
@@ -355,34 +356,33 @@
 </div>
 
 <div class="console" id="console">
-  <section class="pane map-pane">
-    <div id="map"></div>
-    <div class="map-vig"></div>
-    <div class="map-hud"><h3>DRIVE</h3><span class="st" id="map-st">STARTING MAP…</span><div class="compass" id="compass"><i></i>N</div></div>
-    <div class="map-spd" id="map-spd">--<small>km/h</small></div>
-  </section>
-  <section class="pane">
-    <header><h3>ENGINE</h3><span class="st" id="obd-st">TAP MENU TO CONNECT</span></header>
-    <div class="tiles">
-      <div class="tile xl"><span class="k">SPEED</span><span class="v" id="t-speed">--</span></div>
-      <div class="tile xl"><span class="k">RPM</span><span class="v" id="t-rpm">--</span></div>
-      <div class="tile" id="tl-clt"><span class="k">COOLANT</span><span class="v" id="t-clt">--</span></div>
-      <div class="tile" id="tl-bat"><span class="k">BATTERY</span><span class="v" id="t-bat">--</span></div>
-      <div class="tile"><span class="k">THROTTLE</span><span class="v" id="t-thr">--</span></div>
-      <div class="tile"><span class="k">ENGINE LOAD</span><span class="v" id="t-load">--</span></div>
-      <div class="tile"><span class="k">INTAKE AIR</span><span class="v" id="t-iat">--</span></div>
-      <div class="tile"><span class="k">FUEL</span><span class="v" id="t-fuel">--</span></div>
-      <div class="tile" id="tl-mil"><span class="k">CHECK ENGINE</span><span class="v" id="t-mil">--</span></div>
+  <div id="map"></div>
+  <div class="map-vig"></div>
+  <div class="hud-top"><div class="compass" id="compass"><i></i>N</div><span class="st" id="map-st">Starting map…</span></div>
+  <div class="map-spd" id="map-spd"></div>
+  <aside class="side" id="side">
+    <div class="head"><span class="lbl">ENGINE</span><span class="st" id="obd-st">Tap menu to connect</span></div>
+    <div class="hero">
+      <div class="tile"><span class="v" id="t-speed">--</span><span class="k">SPEED</span></div>
+      <div class="tile rpm"><span class="v" id="t-rpm">--</span><span class="k">RPM</span></div>
     </div>
-  </section>
-  <section class="pane">
-    <header><h3>LIGHTS</h3><span class="st" id="led-st">NOT CONNECTED</span><button id="led-conn">Connect</button></header>
+    <div class="list">
+      <div class="tile" id="tl-clt"><span class="k">Coolant</span><span class="v" id="t-clt">--</span></div>
+      <div class="tile" id="tl-bat"><span class="k">Battery</span><span class="v" id="t-bat">--</span></div>
+      <div class="tile"><span class="k">Throttle</span><span class="v" id="t-thr">--</span></div>
+      <div class="tile"><span class="k">Load</span><span class="v" id="t-load">--</span></div>
+      <div class="tile"><span class="k">Intake air</span><span class="v" id="t-iat">--</span></div>
+      <div class="tile"><span class="k">Fuel</span><span class="v" id="t-fuel">--</span></div>
+      <div class="tile" id="tl-mil" style="grid-column: span 2"><span class="k">Check engine</span><span class="v" id="t-mil">--</span></div>
+    </div>
+    <div class="sep"></div>
+    <div class="head"><span class="lbl">LIGHTS</span><span class="st" id="led-st">Not connected</span><button id="led-conn" class="link">Connect</button></div>
     <div class="led-row"><button id="led-on">ON</button><button id="led-off">OFF</button></div>
     <div class="swatches" id="led-sw"></div>
     <div class="slider">Brightness<input type="range" id="led-bri" min="1" max="100"></div>
     <div class="fx" id="led-fx"></div>
-    <div class="slider">Effect speed<input type="range" id="led-spd" min="1" max="100"></div>
-  </section>
+    <div class="slider">Speed<input type="range" id="led-spd" min="1" max="100"></div>
+  </aside>
 </div>
 
 <div class="intro-ov" id="intro-ov" title="Tap to skip">
@@ -1224,7 +1224,9 @@
     const kmh = fix.spd * 3.6, tz = 17.6 - Math.min(1, kmh / 130) * 2.2;          // zoom out as speed rises
     cam.zoom += (tz - cam.zoom) * (1 - Math.exp(-dt * 1.2));
     const h = $('map').clientHeight;
-    map.jumpTo({ center: [cam.lon, cam.lat], bearing: cam.bear, zoom: cam.zoom, pitch: 62, padding: { top: h * 0.38, bottom: 0, left: 0, right: 0 } });
+    const wide = innerWidth / innerHeight > 13 / 9, sideW = wide ? $('side').offsetWidth : 0;
+    map.jumpTo({ center: [cam.lon, cam.lat], bearing: cam.bear, zoom: cam.zoom, pitch: 62,
+                 padding: { top: h * 0.38, bottom: 0, left: 0, right: sideW * 0.85 } });
     carMarker.setLngLat([cam.lon, cam.lat]).setRotation(cam.bear);
     $('compass').style.transform = `rotate(${-cam.bear}deg)`;
     const obd = linkState === 'ok' && S.speed !== null;
