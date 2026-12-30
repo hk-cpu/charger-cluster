@@ -16,9 +16,10 @@ Laid out like the real 2006 cluster, left to right: **fuel, speedometer, tachome
   each gauge, a chrome **CHARGER** wordmark lights up, the faces fade in, then the needles sweep and the
   warning lights do their bulb check, like the real cluster. About 3 seconds, then live data.
   Tap the screen to skip it. Turn it off or preview it in MENU.
-- **Own video:** `startup.mp4` (the "DODGE CHARGER HEMI 5.7" clip) plays as the start-up instead, silently, then the
-  needle sweep. To change it, replace `startup.mp4` with another MP4 (landscape, under 15 MB).
-- **Screensaver:** after 1 minute without the car connected, the close-up part of the same video loops.
+- **Own video:** `startup.mp4` (the "DODGE CHARGER HEMI 5.7" clip, ending on the title) plays as the start-up instead,
+  silently, and fades into the dashboard. To change it, replace `startup.mp4` with another MP4 (landscape, under 15 MB).
+- **Screensaver:** after 1 minute without the car connected, a headlight close-up from the same video loops
+  (`saver.mp4`, cropped so the wheel isn't in it, played forward and back so the loop never jumps).
   It closes by itself when the car connects, or tap it. MENU → **Screensaver** turns it off.
 - **Speedometer's black area** (where the factory odometer sits): digital speed plus one info line.
   Tap it to switch between battery volts / throttle, coolant / fuel, engine load / intake air,
@@ -103,27 +104,24 @@ hole is harder there.
 **Heat:** a phone sealed behind the cluster can get very hot, especially while charging in the sun. Use a
 charger that isn't a fast charger, and check the phone after the first few drives.
 
-## Console layout (portable monitor in mirror mode)
+## Console layout (centre monitor, mirror mode)
 
-For the portable CarPlay / Android Auto screen. Android Auto can't show web pages, so use the screen's
-**mirror mode** and Samsung split screen instead:
+**MENU → Layout → Console (map + engine + lights)**: three windows side by side, made for the centre monitor
+(the A34 mirrored to it). After the start-up video it shows:
 
-- **Left half:** Radarbot or HudHud (the real apps, for accurate camera and speed-hump alerts).
-- **Right half:** this dashboard with **MENU → Layout → Console (lights + engine)**.
-  - **LIGHTS**: on / off, 9 colours plus any colour, brightness, effects (fade, jump, breathe red, strobe) and effect speed.
-  - **ENGINE**: speed, RPM, coolant, battery, throttle, engine load, intake air, fuel and check engine.
-    Boxes turn red for overheating, charging faults and check engine.
+- **DRIVE**: satellite map tilted in 3D like Google Earth, following the car. Your driving direction is always up,
+  it zooms out as you go faster, and it glides smoothly between GPS updates. Big speed readout (from the car, or GPS).
+  Needs mobile data for the map pictures, and location allowed for Charger Cluster.
+- **ENGINE**: speed, RPM, coolant, battery, throttle, engine load, intake air, fuel, check engine. Boxes turn red on a problem.
+- **LIGHTS**: Bluetooth LED controller (ELK-BLEDOM / duoCo Strip / Lotus Lantern, or Happy Lighting / Triones):
+  on / off, colours, brightness, effects, effect speed. Tap **Connect** once; it reconnects by itself after that.
 
-Set up split screen: open **Recent apps** → tap the **Radarbot icon** at the top of its card →
-**Open in split screen view** → pick **Charger Cluster**. Drag the middle bar to change the sizes.
+**Speed cameras and humps:** keep **Radarbot** running in the background. Its voice alerts and floating pop-up
+show on top of the dashboard. Open Radarbot first, start it, then open Charger Cluster.
 
-**LED controller to buy:** a Bluetooth controller that uses the **duoCo Strip**, **Lotus Lantern** or **ELK-BLEDOM**
-app (shows up in Bluetooth as `ELK-BLEDOM…`), or the **Happy Lighting / Triones** type. Tap **Connect** in the LIGHTS
-panel once and pick it; after that it reconnects by itself. Close the controller's own app, because only one app can
-control it at a time.
-
-**One adapter, one phone:** the OBD adapter can only talk to one phone at a time. If the A34 coolant gauge is
-connected to it, the console's ENGINE panel can't be at the same time.
+**One adapter, one device:** the OBD adapter talks to one device at a time, and the ESP32 coolant gauge uses the
+Kingbolen. For the ENGINE window, plug a second adapter (Bluetooth, e.g. Vgate iCar Pro BLE) in with an OBD splitter
+cable and connect it with MENU → Bluetooth LE.
 
 ## Make it start by itself with the car
 
